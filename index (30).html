@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Firefighter OBT Trainer</title>
+  <style>
+    :root {
+      --bg: #080a0d;
+      --panel: #11161d;
+      --panel2: #171f29;
+      --text: #f5f7fa;
+      --muted: #9aa7b5;
+      --accent: #ff3b22;
+      --accent2: #ffb000;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --line: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(255,59,34,.22), transparent 32%),
+        linear-gradient(180deg, #111827 0%, var(--bg) 45%, #030405 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 0 28px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -80px -80px auto auto;
+      width: 190px;
+      height: 190px;
+      background: radial-gradient(circle, rgba(255,176,0,.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: .95;
+      letter-spacing: -.9px;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent2);
+      font-weight: 800;
+      letter-spacing: .12em;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .sub {
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 12px 0 0;
+      font-size: 15px;
+    }
+
+    .card {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      background: rgba(17,22,29,.82);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #0d1218;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-size: 17px;
+      font-weight: 800;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    select {
+      appearance: auto;
+      border: 2px solid rgba(255,176,0,.85);
+      background: linear-gradient(180deg, #1a2430, #0d1218);
+      box-shadow: 0 0 0 4px rgba(255,176,0,.12);
+    }
+
+    input:focus, select:focus { border-color: rgba(255,176,0,.95); }
+
+    .mode-box {
+      border: 1px solid rgba(255,176,0,.36);
+      background: rgba(255,176,0,.08);
+      color: #ffd36a;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 14px;
+      color: white;
+      font-size: 16px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), #b91500);
+      box-shadow: 0 12px 30px rgba(255,59,34,.28);
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      background: #202a36;
+      box-shadow: none;
+      border: 1px solid var(--line);
+    }
+
+    .btn.good { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .btn.warn { background: linear-gradient(135deg, #ffb000, #c77700); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .big-number {
+      font-size: 76px;
+      font-weight: 1000;
+      text-align: center;
+      line-height: .9;
+      margin: 12px 0;
+      letter-spacing: -3px;
+    }
+
+    .exercise {
+      text-align: center;
+      color: var(--accent2);
+      font-size: 23px;
+      font-weight: 1000;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-top: 8px;
+    }
+
+    .timer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .status {
+      text-align: center;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      font-weight: 900;
+      margin-top: 12px;
+    }
+
+    .status.good { color: #86efac; background: rgba(34,197,94,.12); }
+    .status.bad { color: #fca5a5; background: rgba(239,68,68,.12); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 18px;
+    }
+
+    .video-wrap {
+      margin-top: 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #000;
+      position: relative;
+      aspect-ratio: 9 / 16;
+      max-height: 520px;
+    }
+
+    video, canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hidden-canvas { display: none; }
+
+    .mini {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      margin-top: 10px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .summary-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 4px;
+    }
+
+    .summary-table td:last-child {
+      text-align: right;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="startScreen" class="screen active">
+      <div class="hero">
+        <div class="badge">OBT TRAINER • PHASE 1</div>
+        <h1>Firefighter<br>Gear Workout</h1>
+        <p class="sub">Pick the workout, set your goal time, and the app counts your reps at the pace needed to finish on time.</p>
+      </div>
+
+      <div class="card">
+        <label for="workoutType">Workout Type</label>
+        <select id="workoutType">
+          <option value="mcgee">McGee — 50 / 40 / 30 / 20 / 10</option>
+          <option value="tenUpTenDown">10 Up / 10 Down — 10→9→8→1→2→3→10</option>
+        </select>
+
+        <div class="mode-box" id="modeDescription">
+          Selected: McGee. Rounds are 50, 40, 30, 20, 10 for each exercise.
+        </div>
+
+        <label for="goalMinutes">Goal Time In Minutes</label>
+        <input id="goalMinutes" type="number" inputmode="decimal" min="1" value="18" />
+
+        <div class="grid">
+          <button class="btn secondary" id="cameraBtn">Turn Camera On</button>
+          <button class="btn" id="startBtn">Start Workout</button>
+        </div>
+
+        <p class="mini">Camera recording is optional. When recording is on, the saved video includes the timer, exercise, rep count, weather, and heat index overlay.</p>
+      </div>
+
+      <div class="video-wrap" id="previewWrap" style="display:none;">
+        <video id="previewVideo" autoplay muted playsinline></video>
+      </div>
+    </section>
+
+    <section id="workoutScreen" class="screen">
+      <div class="card">
+        <div class="badge" id="workoutBadge">WORKOUT</div>
+        <div class="exercise" id="exerciseName">UP-DOWNS</div>
+        <div class="big-number" id="repNumber">1</div>
+        <div class="timer" id="timerText">00:00 / 18:00</div>
+        <div class="status" id="paceStatus">On pace</div>
+
+        <div class="stats">
+          <div class="stat"><span>Round</span><strong id="roundText">1</strong></div>
+          <div class="stat"><span>Target</span><strong id="targetRepText">50</strong></div>
+          <div class="stat"><span>Total</span><strong id="totalText">0</strong></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px;">
+          <button class="btn warn" id="pauseBtn">Pause</button>
+          <button class="btn secondary" id="finishBtn">Finish</button>
+        </div>
+      </div>
+
+      <div class="video-wrap" id="recordWrap" style="display:none;">
+        <canvas id="overlayCanvas" width="720" height="1280"></canvas>
+      </div>
+      <canvas id="recordCanvas" class="hidden-canvas" width="720" height="1280"></canvas>
+    </section>
+
+    <section id="doneScreen" class="screen">
+      <div class="hero">
+        <div class="badge">WORKOUT COMPLETE</div>
+        <h1>Good Work.</h1>
+        <p class="sub" id="doneSummary">Workout finished.</p>
+      </div>
+
+      <div class="card">
+        <table class="summary-table">
+          <tr><td>Workout</td><td id="summaryWorkout">McGee</td></tr>
+          <tr><td>Time</td><td id="summaryTime">00:00</td></tr>
+          <tr><td>Total Reps</td><td id="summaryReps">0</td></tr>
+          <tr><td>Weather</td><td id="summaryWeather">Not loaded</td></tr>
+        </table>
+
+        <a id="downloadLink" class="btn good" style="display:none;text-align:center;text-decoration:none;margin-top:14px;" download="obt-workout.webm">Download Workout Video</a>
+        <button class="btn" id="againBtn" style="margin-top:14px;">Start Another Workout</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const EXERCISES = [
+      'Up-Downs',
+      'Push-Ups',
+      '4-Count Mountain Climbers',
+      '4-Count Jumping Jacks'
+    ];
+
+    const WORKOUTS = {
+      mcgee: {
+        name: 'McGee',
+        rounds: [50, 40, 30, 20, 10],
+        description: 'Selected: McGee. Rounds are 50, 40, 30, 20, 10 for each exercise.'
+      },
+      tenUpTenDown: {
+        name: '10 Up / 10 Down',
+        rounds: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        description: 'Selected: 10 Up / 10 Down. Rounds go 10 down to 1, then back up 2 through 10.'
+      }
+    };
+
+    let cameraStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let animationFrame = null;
+
+    let weather = {
+      temp: null,
+      humidity: null,
+      heatIndex: null,
+      label: 'Weather not loaded'
+    };
+
+    let selectedWorkout = WORKOUTS.mcgee;
+    let plan = [];
+    let goalSeconds = 18 * 60;
+    let repInterval = 1;
+    let startTime = 0;
+    let pausedAt = 0;
+    let totalPaused = 0;
+    let isPaused = false;
+    let currentStepIndex = 0;
+    let tickTimer = null;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $(id).classList.add('active');
+    }
+
+    function formatTime(seconds) {
+      seconds = Math.max(0, Math.floor(seconds));
+      const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const s = (seconds % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function speak(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 1.05;
+        msg.pitch = .9;
+        window.speechSynthesis.speak(msg);
+      } catch (e) {}
+    }
+
+    function updateWorkoutSelection() {
+      selectedWorkout = WORKOUTS[$('workoutType').value] || WORKOUTS.mcgee;
+      $('modeDescription').textContent = selectedWorkout.description;
+    }
+
+    function buildPlan() {
+      updateWorkoutSelection();
+      const steps = [];
+      selectedWorkout.rounds.forEach((roundReps, roundIndex) => {
+        EXERCISES.forEach(exercise => {
+          for (let rep = 1; rep <= roundReps; rep++) {
+            steps.push({
+              workout: selectedWorkout.name,
+              roundNumber: roundIndex + 1,
+              roundReps,
+              exercise,
+              rep,
+              globalRep: steps.length + 1
+            });
+          }
+        });
+      });
+      return steps;
+    }
+
+    function calculateHeatIndex(tempF, humidity) {
+      if (tempF === null || humidity === null) return null;
+      if (tempF < 80 || humidity < 40) return Math.round(tempF);
+      const T = tempF;
+      const R = humidity;
+      const hi = -42.379 + 2.04901523*T + 10.14333127*R - 0.22475541*T*R - 0.00683783*T*T - 0.05481717*R*R + 0.00122874*T*T*R + 0.00085282*T*R*R - 0.00000199*T*T*R*R;
+      return Math.round(hi);
+    }
+
+    async function loadWeather() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        try {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m&temperature_unit=fahrenheit`;
+          const res = await fetch(url);
+          const data = await res.json();
+          const temp = Math.round(data.current.temperature_2m);
+          const humidity = Math.round(data.current.relative_humidity_2m);
+          const heatIndex = calculateHeatIndex(temp, humidity);
+          weather = {
+            temp,
+            humidity,
+            heatIndex,
+            label: `${temp}°F / ${humidity}% / HI ${heatIndex}°F`
+          };
+        } catch (e) {
+          weather.label = 'Weather unavailable';
+        }
+      }, () => {
+        weather.label = 'Location blocked';
+      });
+    }
+
+    async function turnCameraOn() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: true
+        });
+        $('previewVideo').srcObject = cameraStream;
+        $('previewWrap').style.display = 'block';
+        $('cameraBtn').textContent = 'Camera On';
+        $('cameraBtn').classList.add('good');
+      } catch (e) {
+        alert('Camera could not be turned on. Check browser camera permission.');
+      }
+    }
+
+    function drawOverlay(canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (cameraStream && $('previewVideo').readyState >= 2) {
+        ctx.drawImage($('previewVideo'), 0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#05070a';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const step = plan[currentStepIndex] || plan[plan.length - 1];
+      const elapsed = getElapsed();
+      const remaining = Math.max(0, goalSeconds - elapsed);
+
+      ctx.fillStyle = 'rgba(0,0,0,.56)';
+      ctx.fillRect(0, 0, w, 190);
+      ctx.fillRect(0, h - 250, w, 250);
+
+      ctx.fillStyle = '#ffb000';
+      ctx.font = 'bold 34px Arial';
+      ctx.fillText(selectedWorkout.name, 34, 54);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 52px Arial';
+      ctx.fillText(step ? step.exercise : 'Workout', 34, 122);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 84px Arial';
+      ctx.fillText(step ? `Rep ${step.rep}` : 'Done', 34, h - 148);
+
+      ctx.fillStyle = '#ffb000';
+      ctx.font = 'bold 34px Arial';
+      ctx.fillText(step ? `Round ${step.roundNumber} • Target ${step.roundReps}` : '', 36, h - 96);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px Arial';
+      ctx.fillText(`Time ${formatTime(elapsed)} / Left ${formatTime(remaining)}`, 36, h - 52);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Arial';
+      ctx.fillText(weather.label, 36, 174);
+    }
+
+    function startVideoRecording() {
+      if (!cameraStream) return;
+      const canvas = $('recordCanvas');
+      const displayCanvas = $('overlayCanvas');
+      $('recordWrap').style.display = 'block';
+
+      function loop() {
+        drawOverlay(canvas);
+        drawOverlay(displayCanvas);
+        animationFrame = requestAnimationFrame(loop);
+      }
+      loop();
+
+      recordedChunks = [];
+      const stream = canvas.captureStream(30);
+      const audioTracks = cameraStream.getAudioTracks();
+      audioTracks.forEach(track => stream.addTrack(track));
+
+      try {
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      } catch (e) {
+        mediaRecorder = new MediaRecorder(stream);
+      }
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        $('downloadLink').href = url;
+        $('downloadLink').style.display = 'block';
+      };
+
+      mediaRecorder.start();
+    }
+
+    function stopVideoRecording() {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+
+    function getElapsed() {
+      if (!startTime) return 0;
+      const now = isPaused ? pausedAt : Date.now();
+      return (now - startTime - totalPaused) / 1000;
+    }
+
+    function updateWorkoutDisplay() {
+      const elapsed = getElapsed();
+      const expectedIndex = Math.min(plan.length - 1, Math.floor(elapsed / repInterval));
+      currentStepIndex = expectedIndex;
+      const step = plan[currentStepIndex];
+      const expectedElapsed = currentStepIndex * repInterval;
+      const diff = elapsed - expectedElapsed;
+
+      $('workoutBadge').textContent = selectedWorkout.name.toUpperCase();
+      $('exerciseName').textContent = step.exercise;
+      $('repNumber').textContent = step.rep;
+      $('timerText').textContent = `${formatTime(elapsed)} / ${formatTime(goalSeconds)}`;
+      $('roundText').textContent = step.roundNumber;
+      $('targetRepText').textContent = step.roundReps;
+      $('totalText').textContent = `${step.globalRep}/${plan.length}`;
+
+      const status = $('paceStatus');
+      status.className = 'status';
+      if (diff < -3) {
+        status.textContent = `Ahead by ${Math.abs(Math.round(diff))} sec`;
+        status.classList.add('good');
+      } else if (diff > 3) {
+        status.textContent = `Behind by ${Math.round(diff)} sec`;
+        status.classList.add('bad');
+      } else {
+        status.textContent = 'On pace';
+      }
+
+      const previous = plan[currentStepIndex - 1];
+      if (!previous || previous.exercise !== step.exercise || previous.roundNumber !== step.roundNumber || previous.rep !== step.rep) {
+        if (step.rep === 1) speak(`${step.exercise}. Round ${step.roundNumber}. Rep 1.`);
+        else if (step.rep % 5 === 0 || step.rep <= 10) speak(String(step.rep));
+      }
+
+      if (elapsed >= goalSeconds || currentStepIndex >= plan.length - 1) finishWorkout();
+    }
+
+    function startWorkout() {
+      plan = buildPlan();
+      goalSeconds = Math.max(60, Number($('goalMinutes').value || 18) * 60);
+      repInterval = goalSeconds / plan.length;
+      currentStepIndex = 0;
+      totalPaused = 0;
+      isPaused = false;
+      startTime = Date.now();
+
+      showScreen('workoutScreen');
+      speak(`Starting ${selectedWorkout.name}. ${plan.length} total reps.`);
+      if (cameraStream) startVideoRecording();
+
+      clearInterval(tickTimer);
+      tickTimer = setInterval(updateWorkoutDisplay, 250);
+      updateWorkoutDisplay();
+    }
+
+    function pauseWorkout() {
+      if (!startTime) return;
+      if (!isPaused) {
+        isPaused = true;
+        pausedAt = Date.now();
+        $('pauseBtn').textContent = 'Resume';
+        speak('Paused.');
+      } else {
+        totalPaused += Date.now() - pausedAt;
+        isPaused = false;
+        $('pauseBtn').textContent = 'Pause';
+        speak('Resume.');
+      }
+    }
+
+    function finishWorkout() {
+      clearInterval(tickTimer);
+      const elapsed = getElapsed();
+      const totalReps = plan.length;
+      stopVideoRecording();
+
+      $('summaryWorkout').textContent = selectedWorkout.name;
+      $('summaryTime').textContent = formatTime(elapsed);
+      $('summaryReps').textContent = totalReps;
+      $('summaryWeather').textContent = weather.label;
+      $('doneSummary').textContent = `${selectedWorkout.name} finished: ${totalReps} total reps in ${formatTime(elapsed)}.`;
+      showScreen('doneScreen');
+      speak('Workout complete. Good work.');
+    }
+
+    $('workoutType').addEventListener('change', updateWorkoutSelection);
+    $('cameraBtn').addEventListener('click', turnCameraOn);
+    $('startBtn').addEventListener('click', startWorkout);
+    $('pauseBtn').addEventListener('click', pauseWorkout);
+    $('finishBtn').addEventListener('click', finishWorkout);
+    $('againBtn').addEventListener('click', () => location.reload());
+
+    updateWorkoutSelection();
+    loadWeather();
+  </script>
+</body>
+</html>
