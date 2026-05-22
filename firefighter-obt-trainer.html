@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Firefighter OBT Trainer</title>
+  <style>
+    :root {
+      --bg: #080a0d;
+      --panel: #11161d;
+      --panel2: #171f29;
+      --text: #f5f7fa;
+      --muted: #9aa7b5;
+      --accent: #ff3b22;
+      --accent2: #ffb000;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --line: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(255,59,34,.22), transparent 32%),
+        linear-gradient(180deg, #111827 0%, var(--bg) 45%, #030405 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 0 28px;
+    }
+
+    .hero {
+      padding: 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(17,22,29,.88);
+      box-shadow: 0 20px 70px rgba(0,0,0,.35);
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      color: var(--accent2);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 44px);
+      line-height: .95;
+      letter-spacing: -0.055em;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 10px 0 0;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(17,22,29,.86);
+      padding: 14px;
+      margin: 12px 0;
+      box-shadow: 0 16px 50px rgba(0,0,0,.25);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #070a0e;
+      color: var(--text);
+      padding: 15px 14px;
+      font-size: 18px;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: rgba(255,176,0,.75); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btnrow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 15px 14px;
+      font-size: 16px;
+      font-weight: 900;
+      color: white;
+      background: var(--accent);
+      cursor: pointer;
+      min-height: 52px;
+    }
+
+    button.secondary { background: #283241; }
+    button.good { background: var(--good); }
+    button.warning { background: #b45309; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .big-time {
+      font-size: clamp(56px, 18vw, 92px);
+      line-height: .9;
+      font-weight: 950;
+      letter-spacing: -0.08em;
+      text-align: center;
+      margin: 8px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .exercise {
+      text-align: center;
+      font-size: clamp(28px, 9vw, 44px);
+      font-weight: 950;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin: 16px 0 8px;
+    }
+
+    .rep {
+      text-align: center;
+      font-size: clamp(72px, 24vw, 122px);
+      line-height: .85;
+      font-weight: 1000;
+      letter-spacing: -0.08em;
+      color: var(--accent2);
+      font-variant-numeric: tabular-nums;
+      margin: 2px 0;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,.055);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      min-height: 70px;
+    }
+
+    .stat .num {
+      font-size: 20px;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat .name {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      height: 14px;
+      background: #05070a;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width .2s linear;
+    }
+
+    .hidden { display: none !important; }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      margin-top: 10px;
+    }
+
+    .pace-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+      font-size: 13px;
+    }
+
+    .pace-table th, .pace-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .pace-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .pace-table td:last-child, .pace-table th:last-child { text-align: right; }
+
+    .camera-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: #020304;
+      min-height: 220px;
+    }
+
+    video {
+      width: 100%;
+      display: block;
+      transform: scaleX(-1);
+    }
+
+    .camera-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.58);
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--accent2);
+    }
+
+    .footer {
+      color: rgba(255,255,255,.45);
+      font-size: 11px;
+      text-align: center;
+      padding: 8px 0 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" id="setupScreen">
+      <div class="eyebrow">Firefighter OBT Trainer</div>
+      <h1>McGee Pacer</h1>
+      <p class="sub">Pick your target time. The app sets your rep pace and counts you through the whole workout.</p>
+
+      <div class="card">
+        <label for="workout">Workout</label>
+        <select id="workout">
+          <option value="mcgee">McGee: 50-40-30-20-10</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="grid">
+          <div>
+            <label for="minutes">Target Minutes</label>
+            <input id="minutes" type="number" min="5" max="120" step="1" value="18" />
+          </div>
+          <div>
+            <label for="restPercent">Rest Buffer %</label>
+            <input id="restPercent" type="number" min="0" max="40" step="1" value="10" />
+          </div>
+        </div>
+        <p class="small-note">Rest buffer reserves part of your target time for transitions and short breaks. Start with 10%.</p>
+      </div>
+
+      <div class="card">
+        <table class="pace-table" id="previewTable"></table>
+      </div>
+
+      <div class="btnrow">
+        <button id="startBtn">Start Workout</button>
+        <button class="secondary" id="cameraBtn">Camera</button>
+      </div>
+      <p class="small-note">Voice prompts work best after you tap Start. Camera is optional for Phase 1.</p>
+    </section>
+
+    <section class="card hidden" id="cameraScreen">
+      <div class="camera-box">
+        <video id="camera" playsinline muted autoplay></video>
+        <div class="camera-label">LIVE CAMERA</div>
+      </div>
+      <div class="btnrow">
+        <button class="secondary" id="closeCameraBtn">Close Camera</button>
+        <button class="warning" id="stopCameraBtn">Stop Camera</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="workoutScreen">
+      <div class="big-time" id="mainTimer">18:00</div>
+      <div class="status" id="paceStatus">On pace</div>
+      <div class="exercise" id="exerciseName">Up-downs</div>
+      <div class="rep" id="repCount">1</div>
+      <div class="status" id="roundStatus">Round 50 • 1 of 50</div>
+
+      <div class="progress-wrap"><div class="progress" id="progressBar"></div></div>
+
+      <div class="meta">
+        <div class="stat"><div class="num" id="elapsedStat">0:00</div><div class="name">Elapsed</div></div>
+        <div class="stat"><div class="num" id="paceStat">2.9s</div><div class="name">Rep Pace</div></div>
+        <div class="stat"><div class="num" id="totalStat">0/600</div><div class="name">Reps</div></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="secondary" id="pauseBtn">Pause</button>
+        <button class="warning" id="skipBtn">Skip Rep</button>
+      </div>
+      <div class="btnrow">
+        <button class="good" id="resumeBtn" disabled>Resume</button>
+        <button class="secondary" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="doneScreen">
+      <div class="eyebrow">Workout Complete</div>
+      <h1>Done.</h1>
+      <p class="sub" id="doneSummary"></p>
+      <button id="newWorkoutBtn">New Workout</button>
+    </section>
+
+    <div class="footer">Phase 1 prototype. Not an official fire department tool.</div>
+  </main>
+
+  <script>
+    const exercises = [
+      'Up-downs',
+      'Push-ups',
+      '4-count Mountain Climbers',
+      '4-count Jumping Jacks'
+    ];
+    const rounds = [50, 40, 30, 20, 10];
+
+    let plan = [];
+    let totalReps = 0;
+    let targetSeconds = 0;
+    let workSeconds = 0;
+    let repSeconds = 0;
+    let currentIndex = 0;
+    let startTime = 0;
+    let pausedAt = 0;
+    let pausedTotal = 0;
+    let timer = null;
+    let running = false;
+    let cameraStream = null;
+
+    const $ = id => document.getElementById(id);
+
+    function formatTime(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.rate = 1.05;
+      msg.pitch = 0.95;
+      msg.volume = 1;
+      window.speechSynthesis.speak(msg);
+    }
+
+    function buildPlan() {
+      plan = [];
+      rounds.forEach(round => {
+        exercises.forEach(exercise => {
+          for (let rep = 1; rep <= round; rep++) {
+            plan.push({ round, exercise, rep, roundTotal: round });
+          }
+        });
+      });
+      totalReps = plan.length;
+
+      const minutes = Number($('minutes').value || 18);
+      const restPercent = Number($('restPercent').value || 0);
+      targetSeconds = minutes * 60;
+      workSeconds = targetSeconds * (1 - restPercent / 100);
+      repSeconds = workSeconds / totalReps;
+      updatePreview();
+    }
+
+    function updatePreview() {
+      $('previewTable').innerHTML = `
+        <tr><th>Target</th><th>Workout Math</th></tr>
+        <tr><td>Total reps</td><td>${totalReps}</td></tr>
+        <tr><td>Target time</td><td>${formatTime(targetSeconds)}</td></tr>
+        <tr><td>Work pace</td><td>${repSeconds.toFixed(2)} sec / rep</td></tr>
+        <tr><td>Round pattern</td><td>50 / 40 / 30 / 20 / 10</td></tr>
+      `;
+    }
+
+    function startWorkout() {
+      buildPlan();
+      currentIndex = 0;
+      pausedTotal = 0;
+      startTime = performance.now();
+      running = true;
+      $('setupScreen').classList.add('hidden');
+      $('doneScreen').classList.add('hidden');
+      $('workoutScreen').classList.remove('hidden');
+      $('pauseBtn').disabled = false;
+      $('resumeBtn').disabled = true;
+      speak('Starting McGee. Up-downs. Rep 1.');
+      render();
+      timer = setInterval(tick, 100);
+    }
+
+    function tick() {
+      if (!running) return;
+      const elapsed = (performance.now() - startTime - pausedTotal) / 1000;
+      const targetIndex = Math.floor(elapsed / repSeconds);
+
+      if (targetIndex > currentIndex) {
+        currentIndex = Math.min(targetIndex, totalReps - 1);
+        announceCurrent();
+      }
+
+      if (elapsed >= targetSeconds || currentIndex >= totalReps - 1 && elapsed >= currentIndex * repSeconds) {
+        if (currentIndex >= totalReps - 1) finishWorkout();
+      }
+
+      render();
+    }
+
+    function announceCurrent() {
+      const item = plan[currentIndex];
+      const prev = plan[currentIndex - 1];
+      if (!item) return;
+      if (!prev || item.exercise !== prev.exercise || item.round !== prev.round) {
+        speak(`${item.exercise}. Rep ${item.rep}.`);
+      } else {
+        speak(String(item.rep));
+      }
+    }
+
+    function render() {
+      const now = running ? performance.now() : pausedAt;
+      const elapsed = Math.max(0, (now - startTime - pausedTotal) / 1000);
+      const remaining = targetSeconds - elapsed;
+      const item = plan[currentIndex] || plan[0];
+      const expected = Math.floor(elapsed / repSeconds);
+      const diff = currentIndex - expected;
+      const pct = Math.min(100, ((currentIndex + 1) / totalReps) * 100);
+
+      $('mainTimer').textContent = formatTime(remaining);
+      $('exerciseName').textContent = item.exercise;
+      $('repCount').textContent = item.rep;
+      $('roundStatus').textContent = `Round ${item.round} • ${item.rep} of ${item.roundTotal}`;
+      $('elapsedStat').textContent = formatTime(elapsed);
+      $('paceStat').textContent = `${repSeconds.toFixed(1)}s`;
+      $('totalStat').textContent = `${currentIndex + 1}/${totalReps}`;
+      $('progressBar').style.width = `${pct}%`;
+
+      if (diff > 3) $('paceStatus').textContent = `Ahead by ${diff} reps`;
+      else if (diff < -3) $('paceStatus').textContent = `Behind by ${Math.abs(diff)} reps`;
+      else $('paceStatus').textContent = 'On pace';
+    }
+
+    function pauseWorkout() {
+      if (!running) return;
+      running = false;
+      pausedAt = performance.now();
+      $('pauseBtn').disabled = true;
+      $('resumeBtn').disabled = false;
+      speak('Paused.');
+    }
+
+    function resumeWorkout() {
+      if (running) return;
+      pausedTotal += performance.now() - pausedAt;
+      running = true;
+      $('pauseBtn').disabled = false;
+      $('resumeBtn').disabled = true;
+      speak('Resume.');
+    }
+
+    function skipRep() {
+      currentIndex = Math.min(currentIndex + 1, totalReps - 1);
+      announceCurrent();
+      render();
+    }
+
+    function finishWorkout() {
+      clearInterval(timer);
+      running = false;
+      const elapsed = (performance.now() - startTime - pausedTotal) / 1000;
+      $('workoutScreen').classList.add('hidden');
+      $('doneScreen').classList.remove('hidden');
+      $('doneSummary').textContent = `You completed ${totalReps} reps in ${formatTime(elapsed)}. Target was ${formatTime(targetSeconds)}.`;
+      speak('Workout complete. Good work.');
+    }
+
+    function resetWorkout() {
+      clearInterval(timer);
+      running = false;
+      window.speechSynthesis?.cancel();
+      $('workoutScreen').classList.add('hidden');
+      $('doneScreen').classList.add('hidden');
+      $('setupScreen').classList.remove('hidden');
+      buildPlan();
+    }
+
+    async function startCamera() {
+      try {
+        $('cameraScreen').classList.remove('hidden');
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        $('camera').srcObject = cameraStream;
+      } catch (err) {
+        alert('Camera permission was blocked or unavailable.');
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+      $('camera').srcObject = null;
+    }
+
+    $('minutes').addEventListener('input', buildPlan);
+    $('restPercent').addEventListener('input', buildPlan);
+    $('startBtn').addEventListener('click', startWorkout);
+    $('pauseBtn').addEventListener('click', pauseWorkout);
+    $('resumeBtn').addEventListener('click', resumeWorkout);
+    $('skipBtn').addEventListener('click', skipRep);
+    $('resetBtn').addEventListener('click', resetWorkout);
+    $('newWorkoutBtn').addEventListener('click', resetWorkout);
+    $('cameraBtn').addEventListener('click', startCamera);
+    $('stopCameraBtn').addEventListener('click', stopCamera);
+    $('closeCameraBtn').addEventListener('click', () => $('cameraScreen').classList.add('hidden'));
+
+    buildPlan();
+  </script>
+</body>
+</html>
